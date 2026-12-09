@@ -142,14 +142,14 @@ export const FleetManagementPage: React.FC<FleetManagementPageProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+    <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-10 space-y-6 sm:space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
+        <h1 className="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-start sm:items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20">
             <Users className="w-6 h-6" />
           </div>
-          <span>Fleet &amp; Driver Master Records</span>
+          <span className="min-w-0">Fleet &amp; Driver Master Records</span>
         </h1>
         <p className="text-slate-600 text-sm mt-1">
           Manage Sri Vishnu Logistics trucks and company drivers. Inactive entries
@@ -164,11 +164,11 @@ export const FleetManagementPage: React.FC<FleetManagementPageProps> = ({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-8 min-w-0">
         {/* ============================================================ */}
         {/* VEHICLES SECTION */}
         {/* ============================================================ */}
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs space-y-6">
+        <div className="min-w-0 bg-white p-4 sm:p-6 lg:p-8 rounded-3xl border border-slate-200 shadow-xs space-y-5 sm:space-y-6">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
@@ -190,19 +190,19 @@ export const FleetManagementPage: React.FC<FleetManagementPageProps> = ({
             <label className="block text-xs font-semibold text-slate-700">
               Add New Vehicle
             </label>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 id="new-vehicle-input-master"
                 type="text"
                 placeholder="e.g. TN 25 AK 4061"
                 value={newVehicleNumber}
                 onChange={(e) => setNewVehicleNumber(e.target.value.toUpperCase())}
-                className="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 font-mono text-sm uppercase focus:ring-2 focus:ring-blue-500"
+                className="w-full min-w-0 sm:flex-1 px-3.5 py-2 rounded-xl border border-slate-300 font-mono text-sm uppercase focus:ring-2 focus:ring-blue-500"
               />
               <button
                 id="submit-new-vehicle-master-btn"
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1.5 transition"
+                className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1.5 transition"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Truck</span>
@@ -220,11 +220,11 @@ export const FleetManagementPage: React.FC<FleetManagementPageProps> = ({
               return (
                 <div
                   key={veh.id}
-                  className="p-4 flex items-center justify-between hover:bg-slate-50/60 transition"
+                  className="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 hover:bg-slate-50/60 transition"
                 >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-slate-900 text-sm">
+                  <div className="min-w-0 w-full">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono font-bold text-slate-900 text-sm whitespace-nowrap shrink-0">
                         {veh.vehicle_number}
                       </span>
                       {veh.active ? (
@@ -242,14 +242,14 @@ export const FleetManagementPage: React.FC<FleetManagementPageProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                     <button
                       type="button"
                       onClick={() => {
                         setDeleteError("");
                         setDeleteTarget({ type: "vehicle", id: veh.id, name: veh.vehicle_number, tripCount });
                       }}
-                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-700 border border-red-200 hover:bg-red-50 transition"
+                      className="flex flex-1 sm:flex-none justify-center items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold text-red-700 border border-red-200 hover:bg-red-50 transition"
                       title="Delete vehicle and all related data"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -258,7 +258,7 @@ export const FleetManagementPage: React.FC<FleetManagementPageProps> = ({
                     <button
                       type="button"
                       onClick={() => handleToggleVehicle(veh.id, veh.active)}
-                      className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${
+                      className={`flex flex-1 sm:flex-none justify-center items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold transition border ${
                         veh.active
                           ? "text-amber-700 border-amber-300 hover:bg-amber-50"
                           : "text-emerald-700 border-emerald-300 hover:bg-emerald-50"
@@ -277,7 +277,7 @@ export const FleetManagementPage: React.FC<FleetManagementPageProps> = ({
         {/* ============================================================ */}
         {/* DRIVERS SECTION */}
         {/* ============================================================ */}
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs space-y-6">
+        <div className="min-w-0 bg-white p-4 sm:p-6 lg:p-8 rounded-3xl border border-slate-200 shadow-xs space-y-5 sm:space-y-6">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
@@ -306,12 +306,12 @@ export const FleetManagementPage: React.FC<FleetManagementPageProps> = ({
                 placeholder="e.g. Manikandan"
                 value={newDriverName}
                 onChange={(e) => setNewDriverName(e.target.value)}
-                className="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500"
+                className="w-full min-w-0 sm:flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500"
               />
               <button
                 id="submit-new-driver-master-btn"
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition"
+                className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Driver</span>
@@ -331,9 +331,9 @@ export const FleetManagementPage: React.FC<FleetManagementPageProps> = ({
                   key={drv.id}
                   className="p-4 flex items-center justify-between hover:bg-slate-50/60 transition"
                 >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-slate-900 text-sm">
+                  <div className="min-w-0 w-full">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-slate-900 text-sm break-words">
                         {drv.driver_name}
                       </span>
                       {drv.active ? (
