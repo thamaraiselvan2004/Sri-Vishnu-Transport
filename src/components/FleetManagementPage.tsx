@@ -168,7 +168,7 @@ export const FleetManagementPage: React.FC<FleetManagementPageProps> = ({
         {/* ============================================================ */}
         {/* VEHICLES SECTION */}
         {/* ============================================================ */}
-        <div className="min-w-0 bg-white p-4 sm:p-6 lg:p-8 rounded-3xl border border-slate-200 shadow-xs space-y-5 sm:space-y-6">
+        <div className="min-w-0 h-[620px] flex flex-col bg-white p-4 sm:p-6 lg:p-8 rounded-3xl border border-slate-200 shadow-xs space-y-5 sm:space-y-6">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
@@ -214,7 +214,7 @@ export const FleetManagementPage: React.FC<FleetManagementPageProps> = ({
           </form>
 
           {/* Vehicles List */}
-          <div className="divide-y divide-slate-100 border border-slate-100 rounded-2xl overflow-hidden">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-slate-100 border border-slate-100 rounded-2xl">
             {vehicles.map((veh) => {
               const tripCount = trips.filter((t) => t.vehicle_id === veh.id).length;
               return (
@@ -277,7 +277,7 @@ export const FleetManagementPage: React.FC<FleetManagementPageProps> = ({
         {/* ============================================================ */}
         {/* DRIVERS SECTION */}
         {/* ============================================================ */}
-        <div className="min-w-0 bg-white p-4 sm:p-6 lg:p-8 rounded-3xl border border-slate-200 shadow-xs space-y-5 sm:space-y-6">
+        <div className="min-w-0 h-[620px] flex flex-col bg-white p-4 sm:p-6 lg:p-8 rounded-3xl border border-slate-200 shadow-xs space-y-5 sm:space-y-6">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
@@ -323,7 +323,7 @@ export const FleetManagementPage: React.FC<FleetManagementPageProps> = ({
           </form>
 
           {/* Drivers List */}
-          <div className="divide-y divide-slate-100 border border-slate-100 rounded-2xl overflow-hidden">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-slate-100 border border-slate-100 rounded-2xl">
             {drivers.map((drv) => {
               const tripCount = trips.filter((t) => t.driver_id === drv.id).length;
               return (
