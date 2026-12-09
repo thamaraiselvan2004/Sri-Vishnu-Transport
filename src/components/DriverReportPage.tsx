@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import {
   User,
   Calendar,
@@ -69,9 +69,11 @@ export const DriverReportPage: React.FC<DriverReportPageProps> = ({
     return firstActive?.id || drivers[0]?.id || "";
   });
 
-  // Date filters
+  // Date filters and last applied report range
   const [fromDate, setFromDate] = useState<string>("");
   const [toDate, setToDate] = useState<string>("");
+  const [appliedFromDate, setAppliedFromDate] = useState<string>("");
+  const [appliedToDate, setAppliedToDate] = useState<string>("");
 
   // Search filter inside driver's trips
   const [tripSearch, setTripSearch] = useState<string>("");
@@ -89,23 +91,26 @@ export const DriverReportPage: React.FC<DriverReportPageProps> = ({
     if (preset === "all") {
       setFromDate("");
       setToDate("");
+      setAppliedFromDate("");
+      setAppliedToDate("");
       return;
     }
 
     const pad = (n: number) => n.toString().padStart(2, "0");
     const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-    setToDate(todayStr);
-
+    let nextFromDate = "";
     if (preset === "thisMonth") {
-      setFromDate(`${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`);
+      nextFromDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`;
     } else if (preset === "last30") {
       const past30 = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-      setFromDate(
-        `${past30.getFullYear()}-${pad(past30.getMonth() + 1)}-${pad(past30.getDate())}`
-      );
+      nextFromDate = `${past30.getFullYear()}-${pad(past30.getMonth() + 1)}-${pad(past30.getDate())}`;
     } else if (preset === "thisYear") {
-      setFromDate(`${now.getFullYear()}-01-01`);
+      nextFromDate = `${now.getFullYear()}-01-01`;
     }
+    setFromDate(nextFromDate);
+    setToDate(todayStr);
+    setAppliedFromDate(nextFromDate);
+    setAppliedToDate(todayStr);
   };
 
   const selectedDriver = useMemo(() => {
@@ -114,45 +119,11 @@ export const DriverReportPage: React.FC<DriverReportPageProps> = ({
 
   const selectedDriverName = selectedDriver?.driver_name || "";
 
-  // The Performance & Settlement Summary is always for the current calendar month.
-  // The date-range controls remain available for the detailed trip ledger.
-  const [currentMonthKey, setCurrentMonthKey] = useState(() => {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  });
-
-  useEffect(() => {
-    const checkMonth = () => {
-      const now = new Date();
-      const nextKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-      setCurrentMonthKey((current) => (current === nextKey ? current : nextKey));
-    };
-    checkMonth();
-    const timer = window.setInterval(checkMonth, 30000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const currentMonthLabel = useMemo(() => {
-    const [year, month] = currentMonthKey.split("-").map(Number);
-    return new Date(year, month - 1, 1).toLocaleDateString("en-IN", {
-      month: "long",
-      year: "numeric",
-    });
-  }, [currentMonthKey]);
-
+  // Every summary and detail popup uses the last generated date range.
   const dateRange = useMemo(() => ({
-    from: fromDate || undefined,
-    to: toDate || undefined,
-  }), [fromDate, toDate]);
-
-  const currentMonthDateRange = useMemo(() => {
-    const [year, month] = currentMonthKey.split("-").map(Number);
-    const lastDay = new Date(year, month, 0).getDate();
-    return {
-      from: `${year}-${String(month).padStart(2, "0")}-01`,
-      to: `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`,
-    };
-  }, [currentMonthKey]);
+    from: appliedFromDate || undefined,
+    to: appliedToDate || undefined,
+  }), [appliedFromDate, appliedToDate]);
 
   const stats = useMemo(() => {
     if (!selectedDriverId && !selectedDriverName) {
@@ -175,11 +146,11 @@ export const DriverReportPage: React.FC<DriverReportPageProps> = ({
       selectedDriverId,
       selectedDriverName,
       allTrips,
-      currentMonthDateRange
+      dateRange
     );
-  }, [selectedDriverId, selectedDriverName, allTrips, currentMonthDateRange]);
+  }, [selectedDriverId, selectedDriverName, allTrips, dateRange]);
 
-  const currentMonthDriverTrips = useMemo(() => {
+  const reportDriverTrips = useMemo(() => {
     const normSelectedName = selectedDriverName.toLowerCase().trim();
     return allTrips.filter((t) => {
       const tripDriverName = (t.driver_name || "").toLowerCase().trim();
@@ -187,9 +158,11 @@ export const DriverReportPage: React.FC<DriverReportPageProps> = ({
         (selectedDriverId && t.driver_id === selectedDriverId) ||
         (normSelectedName && tripDriverName === normSelectedName);
       if (!isSelected) return false;
-      return t.trip_date >= currentMonthDateRange.from && t.trip_date <= currentMonthDateRange.to;
+      if (appliedFromDate && t.trip_date < appliedFromDate) return false;
+      if (appliedToDate && t.trip_date > appliedToDate) return false;
+      return true;
     });
-  }, [allTrips, selectedDriverId, selectedDriverName, currentMonthDateRange]);
+  }, [allTrips, selectedDriverId, selectedDriverName, appliedFromDate, appliedToDate]);
 
   // Filter trips for the selected driver and date range
   const driverTrips = useMemo(() => {
@@ -202,8 +175,8 @@ export const DriverReportPage: React.FC<DriverReportPageProps> = ({
 
       if (!isSelected) return false;
 
-      if (fromDate && t.trip_date < fromDate) return false;
-      if (toDate && t.trip_date > toDate) return false;
+      if (appliedFromDate && t.trip_date < appliedFromDate) return false;
+      if (appliedToDate && t.trip_date > appliedToDate) return false;
 
       if (tripSearch.trim()) {
         const query = tripSearch.toLowerCase().trim();
@@ -219,7 +192,7 @@ export const DriverReportPage: React.FC<DriverReportPageProps> = ({
 
       return true;
     });
-  }, [allTrips, selectedDriverId, selectedDriverName, fromDate, toDate, tripSearch]);
+  }, [allTrips, selectedDriverId, selectedDriverName, appliedFromDate, appliedToDate, tripSearch]);
 
   // Export Driver Report to CSV
   const handleExportCSV = () => {
@@ -280,7 +253,7 @@ export const DriverReportPage: React.FC<DriverReportPageProps> = ({
       [],
       ["DRIVER PERFORMANCE REPORT SUMMARY"],
       ["Driver Name", `"${selectedDriverName}"`],
-      ["Date Range Filter", `"${fromDate || "All"} to ${toDate || "All"}"`],
+      ["Date Range Filter", `"${appliedFromDate || "All"} to ${appliedToDate || "All"}"`],
       ["Overall KMs", formatDecimal(stats.overallRunningKms)],
       ["Overall Halting Days", stats.overallHaltingDays],
       ["Overall Driver Beta (Rs)", stats.overallDriverBeta],
@@ -466,24 +439,41 @@ export const DriverReportPage: React.FC<DriverReportPageProps> = ({
             />
           </div>
 
-          <div className="flex items-center gap-2">
-            {(fromDate || toDate) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setFromDate("");
-                  setToDate("");
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset Dates</span>
-              </button>
-            )}
-            <span className="text-xs text-slate-400">
-              Showing <strong className="text-white">{driverTrips.length}</strong> trips for{" "}
-              <strong className="text-white">{selectedDriverName}</strong>
-            </span>
+          <div className="flex flex-col gap-2">
+            <button
+              id="generate-driver-report-btn"
+              type="button"
+              onClick={() => {
+                setAppliedFromDate(fromDate);
+                setAppliedToDate(toDate);
+              }}
+              disabled={Boolean(fromDate && toDate && fromDate > toDate)}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:bg-slate-600 disabled:cursor-not-allowed text-xs font-bold text-white transition"
+            >
+              <Filter className="w-3.5 h-3.5" />
+              <span>Generate Report</span>
+            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {(fromDate || toDate || appliedFromDate || appliedToDate) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFromDate("");
+                    setToDate("");
+                    setAppliedFromDate("");
+                    setAppliedToDate("");
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset Dates</span>
+                </button>
+              )}
+              <span className="text-xs text-slate-400">
+                Showing <strong className="text-white">{reportDriverTrips.length}</strong> trips for{" "}
+                <strong className="text-white">{selectedDriverName}</strong>
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -497,7 +487,9 @@ export const DriverReportPage: React.FC<DriverReportPageProps> = ({
             Performance &amp; Settlement Summary ({selectedDriverName})
           </h2>
           <span className="text-xs text-slate-500 font-medium">
-            Current month only • {currentMonthLabel}
+            {(appliedFromDate || appliedToDate)
+              ? `Selected range: ${appliedFromDate ? formatIndianDate(appliedFromDate) : "Start"} → ${appliedToDate ? formatIndianDate(appliedToDate) : "Present"}`
+              : "All-time records"}
           </span>
         </div>
 
@@ -587,7 +579,7 @@ export const DriverReportPage: React.FC<DriverReportPageProps> = ({
       </div>
 
 
-      <HaltingDetailsModal isOpen={showHaltingDetails} onClose={() => setShowHaltingDetails(false)} driverName={selectedDriverName} trips={currentMonthDriverTrips} />
+      <HaltingDetailsModal isOpen={showHaltingDetails} onClose={() => setShowHaltingDetails(false)} driverName={selectedDriverName} trips={reportDriverTrips} />
 
       {selectedDetailField && (() => {
         const detailTitleMap: Record<string, string> = {
@@ -599,7 +591,7 @@ export const DriverReportPage: React.FC<DriverReportPageProps> = ({
           remaining: "Overall Remaining Amount to Driver",
         };
         const title = detailTitleMap[selectedDetailField] || "Driver Details";
-        const sortedTrips = [...currentMonthDriverTrips].sort((a, b) =>
+        const sortedTrips = [...reportDriverTrips].sort((a, b) =>
           String(a.trip_date || "").localeCompare(String(b.trip_date || ""))
         );
 
@@ -624,12 +616,12 @@ export const DriverReportPage: React.FC<DriverReportPageProps> = ({
         });
 
         const total =
-          selectedDetailField === "kms" ? roundTo2(currentMonthDriverTrips.reduce((sum, t) => sum + (Number(t.trip_running_kms) || 0), 0)) :
-          selectedDetailField === "driverBeta" ? roundTo2(currentMonthDriverTrips.reduce((sum, t) => sum + (Number(t.driver_beta) || 0), 0)) :
-          selectedDetailField === "diesel" ? roundTo2(currentMonthDriverTrips.reduce((sum, t) => sum + (Number(t.diesel_litres) || 0), 0)) :
+          selectedDetailField === "kms" ? roundTo2(reportDriverTrips.reduce((sum, t) => sum + (Number(t.trip_running_kms) || 0), 0)) :
+          selectedDetailField === "driverBeta" ? roundTo2(reportDriverTrips.reduce((sum, t) => sum + (Number(t.driver_beta) || 0), 0)) :
+          selectedDetailField === "diesel" ? roundTo2(reportDriverTrips.reduce((sum, t) => sum + (Number(t.diesel_litres) || 0), 0)) :
           selectedDetailField === "mileage" ? formatDecimal(stats.overallMileage) :
-          selectedDetailField === "paid" ? roundTo2(currentMonthDriverTrips.reduce((sum, t) => sum + (Number(t.amount_paid_to_driver) || 0), 0)) :
-          selectedDetailField === "remaining" ? roundTo2(currentMonthDriverTrips.reduce((sum, t) => {
+          selectedDetailField === "paid" ? roundTo2(reportDriverTrips.reduce((sum, t) => sum + (Number(t.amount_paid_to_driver) || 0), 0)) :
+          selectedDetailField === "remaining" ? roundTo2(reportDriverTrips.reduce((sum, t) => {
             const paid = Number(t.amount_paid_to_driver) || 0;
             return sum + (t.remaining_amount_to_driver !== undefined && t.remaining_amount_to_driver !== null
               ? Number(t.remaining_amount_to_driver)
