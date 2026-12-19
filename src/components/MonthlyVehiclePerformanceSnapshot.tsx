@@ -147,6 +147,11 @@ export const MonthlyVehiclePerformanceSnapshot: React.FC<MonthlyVehiclePerforman
         : (Number(trip.halting_fare) || 0));
     }, 0));
 
+    const totalOtherExpenses = roundTo2(monthTrips.reduce(
+      (total, trip) => total + (Number(trip.other_expenses) || 0),
+      0
+    ));
+
     // Total received balance for this vehicle in the current snapshot month only.
     const receivedBalanceTrips = monthTrips
       .filter((trip) => (Number(trip.balance_amount) || 0) > 0)
@@ -170,6 +175,7 @@ export const MonthlyVehiclePerformanceSnapshot: React.FC<MonthlyVehiclePerforman
       monthTrips,
       totalHaltingDays,
       totalHaltingCharges,
+      totalOtherExpenses,
       totalReceivedBalance,
       receivedBalanceTrips,
       totalAdvanceReceived,
@@ -180,7 +186,7 @@ export const MonthlyVehiclePerformanceSnapshot: React.FC<MonthlyVehiclePerforman
 
   if (!portalTarget) return null;
 
-  const { stats, monthTrips, totalHaltingDays, totalHaltingCharges, totalReceivedBalance, receivedBalanceTrips, totalAdvanceReceived, advanceReceivedTrips, overallProfit } = monthStats;
+  const { stats, monthTrips, totalHaltingDays, totalHaltingCharges, totalOtherExpenses, totalReceivedBalance, receivedBalanceTrips, totalAdvanceReceived, advanceReceivedTrips, overallProfit } = monthStats;
 
   return createPortal(
     <div className="space-y-3">
@@ -227,6 +233,7 @@ export const MonthlyVehiclePerformanceSnapshot: React.FC<MonthlyVehiclePerforman
 
         <MetricCard field="haltingCharges" label="Total Halting Charges" icon={<IndianRupee className="w-3.5 h-3.5 text-rose-600" />} value={formatINR(totalHaltingCharges)} valueClass="text-rose-700" hint="Click to view halting charges in the selected range" onClick={() => setSelectedDetailField("haltingCharges")} />
         <MetricCard field="overallProfit" label="Overall Profit" value={formatINR(overallProfit)} valueClass={overallProfit >= 0 ? "text-violet-700" : "text-red-700"} borderClass="border-2 border-violet-500/80 bg-violet-50/20" hint="Final Net Profit + Total Halting Charges • Click for trip-wise details" onClick={() => setSelectedDetailField("overallProfit")} />
+        <MetricCard field="otherExpenses" label="Other Expenses" icon={<IndianRupee className="w-3.5 h-3.5 text-purple-600" />} value={formatINR(totalOtherExpenses)} valueClass="text-purple-700" hint="Total other expenses • Click for trip-wise details" onClick={() => setSelectedDetailField("otherExpenses")} />
       </div>
 
 
@@ -339,6 +346,7 @@ export const MonthlyVehiclePerformanceSnapshot: React.FC<MonthlyVehiclePerforman
           haltingDays: "Total Halting Days",
           haltingCharges: "Total Halting Charges",
           overallProfit: "Overall Profit",
+          otherExpenses: "Other Expenses",
         };
         const title = detailTitleMap[selectedDetailField] || "Trip Details";
         const sortedTrips = [...monthTrips].sort((a, b) => String(a.trip_date || "").localeCompare(String(b.trip_date || "")));
@@ -365,6 +373,7 @@ export const MonthlyVehiclePerformanceSnapshot: React.FC<MonthlyVehiclePerforman
             selectedDetailField === "haltingDays" ? `${haltingDays} Days` :
             selectedDetailField === "haltingCharges" ? formatINR(haltingCharges) :
             selectedDetailField === "overallProfit" ? formatINR((Number(trip.net_profit) || 0) + haltingCharges) :
+            selectedDetailField === "otherExpenses" ? formatINR(Number(trip.other_expenses) || 0) :
             "";
           return { trip, index, value, haltingDays, haltingCharges };
         });
@@ -388,6 +397,7 @@ export const MonthlyVehiclePerformanceSnapshot: React.FC<MonthlyVehiclePerforman
           selectedDetailField === "haltingDays" ? totalHaltingDays :
           selectedDetailField === "haltingCharges" ? totalHaltingCharges :
           selectedDetailField === "overallProfit" ? overallProfit :
+          selectedDetailField === "otherExpenses" ? totalOtherExpenses :
           0;
         return (
           <div className="fixed inset-0 z-[110] overflow-y-auto bg-slate-900/50 p-4" onClick={() => setSelectedDetailField(null)}>
