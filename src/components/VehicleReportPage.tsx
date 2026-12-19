@@ -612,6 +612,23 @@ export const VehicleReportPage: React.FC<VehicleReportPageProps> = ({
             <div className="text-xs text-slate-500 mt-1">Total running distance</div>
           </div>
 
+          {/* Card 6A: Other Expenses */}
+          <div
+            title="Total Other Expenses recorded across this vehicle's trips in the selected date range"
+            className="bg-white p-5 rounded-2xl border border-purple-200 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-md hover:border-purple-400"
+          >
+            <div className="text-xs font-bold text-purple-700 uppercase tracking-wide flex items-center gap-1">
+              <IndianRupee className="w-3.5 h-3.5 text-purple-600" />
+              <span>Other Expenses</span>
+            </div>
+            <div className="text-2xl sm:text-3xl font-black font-mono text-purple-700 mt-1">
+              {formatINR(stats.totalOtherExpenses)}
+            </div>
+            <div className="text-xs text-slate-500 mt-1">
+              Total miscellaneous trip expenses
+            </div>
+          </div>
+
           {/* Card 6: Total Toll Charges */}
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
             <div className="text-xs font-bold text-slate-500 uppercase tracking-wide flex items-center gap-1">
