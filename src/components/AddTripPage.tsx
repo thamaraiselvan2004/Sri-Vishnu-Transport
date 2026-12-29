@@ -170,11 +170,10 @@ export const AddTripPage: React.FC<AddTripPageProps> = ({
   const haltingFare = roundTo2(loadingHaltingFare + unloadingHaltingFare);
   const numHaltingChargePerDay = numHaltingDays > 0 ? haltingFare / numHaltingDays : 0;
 
-  // Derived Advance & Balance Calculation
-  // Formula: balance amount = trip fare - broker fare - advance received + halting fare
+  // Outstanding balance = trip fare - broker fare - advance received - balance received.
   const numAdvanceReceived = parseFloat(advanceReceived) || 0;
-  const balanceAmount =
-    roundTo2(numTripFare - numBrokerFare - numAdvanceReceived + haltingFare);
+  const numBalanceReceived = parseFloat(balanceReceivedAmount) || 0;
+  const balanceAmount = roundTo2(numTripFare - numBrokerFare - numAdvanceReceived - numBalanceReceived);
 
   // Derived Driver Payment & Remaining Calculation
   const numAmountPaidToDriver = parseFloat(amountPaidToDriver) || 0;
@@ -395,7 +394,7 @@ export const AddTripPage: React.FC<AddTripPageProps> = ({
         advance_received_date: advanceReceivedDate || undefined,
         advance_bank_account: advanceBankAccount.trim() || undefined,
         balance_amount: balanceAmount,
-        balance_received_amount: parseFloat(balanceReceivedAmount) || 0,
+        balance_received_amount: numBalanceReceived,
         balance_received_date: balanceReceivedDate || undefined,
         amount_paid_to_driver: numAmountPaidToDriver,
         driver_payment_date: driverPaymentDate || undefined,
@@ -1211,14 +1210,14 @@ export const AddTripPage: React.FC<AddTripPageProps> = ({
                 </div>
               </div>
 
-              {/* Balance Amount (Trip Fare - Broker Fare - Advance Received + Halting Fare) */}
+              {/* Balance Amount (Trip Fare - Broker Fare - Advance Received - Received Balance) */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Balance Amount (₹)
                 </label>
                 <div className="px-3.5 py-2 rounded-xl bg-amber-50/80 border border-amber-300 flex items-center justify-between">
-                  <span className="text-[10px] text-amber-800 font-semibold" title="Trip Fare - Broker Fare - Advance Received + Halting Fare">
-                    Fare-Broker-Adv+Halt:
+                  <span className="text-[10px] text-amber-800 font-semibold" title="Trip Fare - Broker Fare - Advance Received - Received Balance">
+                    Fare-Broker-Adv-Received:
                   </span>
                   <span className="font-mono font-black text-sm text-amber-950">
                     {formatINR(balanceAmount)}
