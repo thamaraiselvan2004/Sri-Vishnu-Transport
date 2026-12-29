@@ -41,6 +41,8 @@ export const EditTripModal: React.FC<EditTripModalProps> = ({ trip, isOpen, onCl
   const [unloadingHaltingChargePerDay, setUnloadingHaltingChargePerDay] = useState("0");
   const [advanceReceived, setAdvanceReceived] = useState("");
   const [advanceReceivedDate, setAdvanceReceivedDate] = useState("");
+  const [advanceBankAccount, setAdvanceBankAccount] = useState("");
+  const [balanceReceivedAmount, setBalanceReceivedAmount] = useState("");
   const [balanceReceivedDate, setBalanceReceivedDate] = useState("");
   const [amountPaidToDriver, setAmountPaidToDriver] = useState("");
   const [driverPaymentDate, setDriverPaymentDate] = useState("");
@@ -63,6 +65,7 @@ export const EditTripModal: React.FC<EditTripModalProps> = ({ trip, isOpen, onCl
     setLoadingHaltingDays(String(trip.loading_halting_days ?? "0")); setLoadingHaltingChargePerDay(String(trip.loading_halting_charge_per_day ?? "0"));
     setUnloadingHaltingDays(String(trip.unloading_halting_days ?? "0")); setUnloadingHaltingChargePerDay(String(trip.unloading_halting_charge_per_day ?? "0"));
     setAdvanceReceived(String(trip.advance_received ?? "")); setAdvanceReceivedDate(trip.advance_received_date || "");
+    setAdvanceBankAccount(trip.advance_bank_account || ""); setBalanceReceivedAmount(String(trip.balance_received_amount ?? ""));
     setBalanceReceivedDate(trip.balance_received_date || ""); setAmountPaidToDriver(String(trip.amount_paid_to_driver ?? ""));
     setDriverPaymentDate(trip.driver_payment_date || ""); setError("");
   }, [trip, isOpen]);
@@ -97,8 +100,8 @@ export const EditTripModal: React.FC<EditTripModalProps> = ({ trip, isOpen, onCl
         halting_days: totalHaltingDays, halting_charge_per_day: totalHaltingDays > 0 ? roundTo2(haltingFare / totalHaltingDays) : 0, halting_fare: haltingFare,
         loading_halting_days: numberValue(loadingHaltingDays), loading_halting_charge_per_day: numberValue(loadingHaltingChargePerDay), loading_halting_fare: loadingHaltingFare,
         unloading_halting_days: numberValue(unloadingHaltingDays), unloading_halting_charge_per_day: numberValue(unloadingHaltingChargePerDay), unloading_halting_fare: unloadingHaltingFare,
-        advance_received: numberValue(advanceReceived), advance_received_date: advanceReceivedDate || undefined, balance_amount: balanceAmount,
-        balance_received_date: balanceReceivedDate || undefined, amount_paid_to_driver: numberValue(amountPaidToDriver), driver_payment_date: driverPaymentDate || undefined,
+        advance_received: numberValue(advanceReceived), advance_received_date: advanceReceivedDate || undefined, advance_bank_account: advanceBankAccount.trim(), balance_amount: balanceAmount,
+        balance_received_amount: numberValue(balanceReceivedAmount), balance_received_date: balanceReceivedDate || undefined, amount_paid_to_driver: numberValue(amountPaidToDriver), driver_payment_date: driverPaymentDate || undefined,
         remaining_amount_to_driver: remainingDriverAmount, net_profit: netProfit, vehicle_number: selectedVehicle?.vehicle_number || trip.vehicle_number,
         driver_name: selectedDriver?.driver_name || trip.driver_name, updated_at: new Date().toISOString(),
       };
@@ -163,7 +166,9 @@ export const EditTripModal: React.FC<EditTripModalProps> = ({ trip, isOpen, onCl
           </div></section>
           <section><h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-500">Collections & Driver Settlement</h3><div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <label><span className={labelClass}>Advance Received</span><input type="number" min="0" className={inputClass} value={advanceReceived} onChange={e=>setAdvanceReceived(e.target.value)} /></label>
+            <label><span className={labelClass}>Advance Bank Account</span><input type="text" className={inputClass} placeholder="e.g. SBI / HDFC" value={advanceBankAccount} onChange={e=>setAdvanceBankAccount(e.target.value)} /></label>
             <label><span className={labelClass}>Advance Date</span><input type="date" className={inputClass} value={advanceReceivedDate} onChange={e=>setAdvanceReceivedDate(e.target.value)} /></label>
+            <label><span className={labelClass}>Received Balance Amount</span><input type="number" min="0" className={inputClass} placeholder="Amount actually received" value={balanceReceivedAmount} onChange={e=>setBalanceReceivedAmount(e.target.value)} /></label>
             <div>
               <span className={labelClass}>Balance Received Date</span>
               <div className="flex items-center gap-2">
