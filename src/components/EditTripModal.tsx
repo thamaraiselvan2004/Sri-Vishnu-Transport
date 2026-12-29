@@ -78,7 +78,7 @@ export const EditTripModal: React.FC<EditTripModalProps> = ({ trip, isOpen, onCl
   const totalHaltingDays = numberValue(loadingHaltingDays) + numberValue(unloadingHaltingDays);
   const haltingFare = roundTo2(loadingHaltingFare + unloadingHaltingFare);
   const driverBeta = calculateDriverBeta(numberValue(tripFare), driverBetaType, numberValue(manualDriverBeta));
-  const balanceAmount = roundTo2(numberValue(tripFare) - numberValue(brokerFare) - numberValue(advanceReceived) - numberValue(balanceReceivedAmount));
+  const balanceAmount = roundTo2(numberValue(tripFare) - numberValue(brokerFare) - numberValue(advanceReceived) - numberValue(balanceReceivedAmount) + loadingHaltingFare + unloadingHaltingFare);
   const remainingDriverAmount = roundTo2(driverBeta - numberValue(amountPaidToDriver));
   const netProfit = calculateTripNetProfit({ tripFare: numberValue(tripFare), haltingFare, brokerFare: numberValue(brokerFare), driverBeta, loadingExpense: numberValue(loadingExpense), unloadingExpense: numberValue(unloadingExpense), tollCharges: numberValue(tollCharges), dieselExpense: numberValue(dieselExpense), otherExpenses: numberValue(otherExpenses) });
   const selectedVehicle = useMemo(() => vehicles.find(v => v.id === vehicleId), [vehicles, vehicleId]);
