@@ -247,11 +247,10 @@ export const MonthlyVehiclePerformanceSnapshot: React.FC<MonthlyVehiclePerforman
                       <div className="flex flex-col gap-3">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div><div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Trip Date</div><div className="text-sm font-bold text-slate-900 mt-1">{trip.trip_date ? new Date(`${trip.trip_date}T00:00:00`).toLocaleDateString("en-IN") : "Date not available"}</div></div>
-                          <div><div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Advance Received Date</div><div className="text-sm font-bold text-slate-900 mt-1">{trip.advance_received_date ? new Date(`${trip.advance_received_date}T00:00:00`).toLocaleDateString("en-IN") : "Date not available"}</div></div>
+                          <div><div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Advance Received Date</div><div className="text-sm font-bold text-slate-900 mt-1">{trip.advance_received_date ? new Date(`${trip.advance_received_date}T00:00:00`).toLocaleDateString("en-IN") : "Date not available"}</div><div className="text-[11px] font-bold uppercase tracking-wide text-slate-500 mt-3">Bank Account Credited</div><div className="text-sm font-semibold text-slate-900 mt-1">{trip.advance_bank_account || "Not recorded"}</div></div>
                         </div>
                         <div><div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Transporter Name</div><div className="text-sm font-semibold text-slate-900 mt-1">{trip.transporter_name || "—"}</div></div>
                         <div><div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">From → To Location</div><div className="text-sm font-semibold text-slate-900 mt-1">{trip.from_city || "—"} → {trip.to_city || "—"}</div></div>
-                        <div><div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Bank Account Credited</div><div className="text-sm font-semibold text-slate-900 mt-1">{trip.advance_bank_account || "Not recorded"}</div></div>
                         <div className="flex items-center justify-between border-t border-slate-200 pt-3">
                           <span className="text-xs font-bold uppercase tracking-wide text-emerald-700">Advance Received</span>
                           <span className="text-xl font-black font-mono text-emerald-700">{formatINR(Number(trip.advance_received) || 0)}</span>
@@ -299,6 +298,8 @@ export const MonthlyVehiclePerformanceSnapshot: React.FC<MonthlyVehiclePerforman
                         <div className="text-left sm:text-right">
                           <div className="text-xs font-bold uppercase tracking-wide text-slate-500">Balance Received Date</div>
                           <div className="text-sm font-bold text-slate-900 mt-1">{trip.balance_received_date ? new Date(`${trip.balance_received_date}T00:00:00`).toLocaleDateString("en-IN") : "Date not available"}</div>
+                          <div className="text-xs font-bold uppercase tracking-wide text-slate-500 mt-3">Bank Account Credited</div>
+                          <div className="text-sm font-semibold text-slate-900 mt-1">{trip.advance_bank_account || "Not recorded"}</div>
                           <div className="text-xs font-bold uppercase tracking-wide text-emerald-700 mt-3">Amount Actually Received</div>
                           <div className="text-xl font-black font-mono text-emerald-700 mt-1">{formatINR(Number(trip.balance_received_amount) || 0)}</div>
                         </div>
