@@ -102,6 +102,8 @@ export const AddTripPage: React.FC<AddTripPageProps> = ({
   // Advance & Balance Details
   const [advanceReceived, setAdvanceReceived] = useState<string>("");
   const [advanceReceivedDate, setAdvanceReceivedDate] = useState<string>("");
+  const [advanceBankAccount, setAdvanceBankAccount] = useState<string>("");
+  const [balanceReceivedAmount, setBalanceReceivedAmount] = useState<string>("");
   const [balanceReceivedDate, setBalanceReceivedDate] = useState<string>("");
 
   // Driver Settlement Payments
@@ -391,7 +393,9 @@ export const AddTripPage: React.FC<AddTripPageProps> = ({
         driver_name: finalDriverName,
         advance_received: numAdvanceReceived,
         advance_received_date: advanceReceivedDate || undefined,
+        advance_bank_account: advanceBankAccount.trim() || undefined,
         balance_amount: balanceAmount,
+        balance_received_amount: parseFloat(balanceReceivedAmount) || 0,
         balance_received_date: balanceReceivedDate || undefined,
         amount_paid_to_driver: numAmountPaidToDriver,
         driver_payment_date: driverPaymentDate || undefined,
@@ -1182,6 +1186,7 @@ export const AddTripPage: React.FC<AddTripPageProps> = ({
                     className="w-full pl-7 pr-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
                 </div>
+                <input id="advance-bank-account-input" type="text" placeholder="Bank account (e.g. SBI / HDFC)" value={advanceBankAccount} onChange={(e) => setAdvanceBankAccount(e.target.value)} className="mt-2 w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" aria-label="Bank account where advance was received" />
               </div>
 
               {/* Advance Received Date */}
@@ -1218,6 +1223,15 @@ export const AddTripPage: React.FC<AddTripPageProps> = ({
                   <span className="font-mono font-black text-sm text-amber-950">
                     {formatINR(balanceAmount)}
                   </span>
+                </div>
+              </div>
+
+              {/* Actual Balance Received Amount */}
+              <div>
+                <label htmlFor="balance-received-amount-input" className="block text-xs font-bold text-slate-700 mb-1">Received Balance (₹)</label>
+                <div className="relative">
+                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 font-bold text-xs">₹</span>
+                  <input id="balance-received-amount-input" type="number" min="0" step="any" placeholder="Enter amount received" value={balanceReceivedAmount} onChange={(e) => setBalanceReceivedAmount(e.target.value)} className="w-full pl-7 pr-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
                 </div>
               </div>
 
