@@ -58,7 +58,9 @@ CREATE TABLE IF NOT EXISTS trips (
 
   advance_received NUMERIC(12, 2) NOT NULL DEFAULT 0,
   advance_received_date DATE,
+  advance_bank_account TEXT,
   balance_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  balance_received_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
   balance_received_date DATE,
   amount_paid_to_driver NUMERIC(12, 2) NOT NULL DEFAULT 0,
   driver_payment_date DATE,
