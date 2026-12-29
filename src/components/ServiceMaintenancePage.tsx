@@ -8,12 +8,14 @@ import {
   FileText,
   CheckCircle2,
   Trash2,
+  Pencil,
+  X,
   AlertCircle,
   Clock,
 } from "lucide-react";
 import { Vehicle, MaintenanceRecord } from "../types";
 import { formatINR, formatIndianDate, roundTo2 } from "../lib/calculations";
-import { addMaintenanceRecord, deleteMaintenanceRecord } from "../lib/database";
+import { addMaintenanceRecord, updateMaintenanceRecord, deleteMaintenanceRecord } from "../lib/database";
 
 interface ServiceMaintenancePageProps {
   vehicles: Vehicle[];
@@ -60,6 +62,7 @@ export const ServiceMaintenancePage: React.FC<ServiceMaintenancePageProps> = ({
   const [successMsg, setSuccessMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [editingMaintenanceId, setEditingMaintenanceId] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,7 +91,7 @@ export const ServiceMaintenancePage: React.FC<ServiceMaintenancePageProps> = ({
     setIsSubmitting(true);
 
     try {
-      await addMaintenanceRecord({
+      const maintenanceData = {
         vehicle_id: selectedVehicleId,
         maintenance_date: maintenanceDate,
         odometer_reading: parseFloat(odometerReading) || 0,
@@ -97,11 +100,18 @@ export const ServiceMaintenancePage: React.FC<ServiceMaintenancePageProps> = ({
         amount: numAmount,
         notes: notes.trim(),
         vehicle_number: vehicleNumber,
-      });
+      };
+
+      if (editingMaintenanceId) {
+        await updateMaintenanceRecord(editingMaintenanceId, maintenanceData);
+      } else {
+        await addMaintenanceRecord(maintenanceData);
+      }
 
       await onMaintenanceUpdated();
 
-      setSuccessMsg("Maintenance record saved successfully!");
+      setSuccessMsg(editingMaintenanceId ? "Maintenance record updated successfully!" : "Maintenance record saved successfully!");
+      setEditingMaintenanceId(null);
       // Reset some fields
       setDescription("");
       setAmount("");
@@ -116,6 +126,33 @@ export const ServiceMaintenancePage: React.FC<ServiceMaintenancePageProps> = ({
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleEdit = (record: MaintenanceRecord) => {
+    setEditingMaintenanceId(record.id);
+    setSelectedVehicleId(record.vehicle_id);
+    setMaintenanceDate(record.maintenance_date || "");
+    setOdometerReading(String(record.odometer_reading ?? ""));
+    setServiceType(SERVICE_TYPES.includes(record.service_type) ? record.service_type : "Other");
+    setCustomServiceType(SERVICE_TYPES.includes(record.service_type) ? "" : record.service_type || "");
+    setDescription(record.description || "");
+    setAmount(String(record.amount ?? ""));
+    setNotes(record.notes || "");
+    setErrorMsg("");
+    setSuccessMsg("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const cancelEdit = () => {
+    setEditingMaintenanceId(null);
+    setDescription("");
+    setAmount("");
+    setNotes("");
+    setOdometerReading("");
+    setCustomServiceType("");
+    setServiceType("General Service");
+    setMaintenanceDate(new Date().toISOString().slice(0, 10));
+    setSelectedVehicleId(activeVehicles[0]?.id || "");
   };
 
   const handleDelete = async (id: string) => {
@@ -177,7 +214,7 @@ export const ServiceMaintenancePage: React.FC<ServiceMaintenancePageProps> = ({
       {/* Form: Add New Maintenance */}
       <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-xs">
         <h2 className="text-lg font-bold text-slate-900 mb-5 border-b border-slate-100 pb-3">
-          Log New Service / Repair
+          {editingMaintenanceId ? "Edit Service / Repair" : "Log New Service / Repair"}
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -330,8 +367,13 @@ export const ServiceMaintenancePage: React.FC<ServiceMaintenancePageProps> = ({
               disabled={isSubmitting}
               className="w-full sm:w-auto px-8 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 disabled:opacity-50 text-white font-bold text-sm shadow-md shadow-amber-600/20 transition flex items-center justify-center gap-2"
             >
-              {isSubmitting ? "Saving..." : "Save Maintenance Record"}
+              {isSubmitting ? "Saving..." : editingMaintenanceId ? "Save Changes" : "Save Maintenance Record"}
             </button>
+            {editingMaintenanceId && (
+              <button type="button" onClick={cancelEdit} className="ml-3 px-6 py-3 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-sm hover:bg-slate-50">
+                Cancel Edit
+              </button>
+            )}
           </div>
         </form>
       </div>
@@ -441,13 +483,24 @@ export const ServiceMaintenancePage: React.FC<ServiceMaintenancePageProps> = ({
                           </button>
                         </div>
                       ) : (
-                        <button
-                          onClick={() => setDeleteConfirmId(rec.id)}
-                          className="p-1.5 text-slate-400 hover:text-red-600 rounded-md hover:bg-red-50 transition"
-                          title="Delete record"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleEdit(rec)}
+                            className="p-1.5 text-slate-400 hover:text-blue-600 rounded-md hover:bg-blue-50 transition"
+                            title="Edit record"
+                            aria-label="Edit maintenance record"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => setDeleteConfirmId(rec.id)}
+                            className="p-1.5 text-slate-400 hover:text-red-600 rounded-md hover:bg-red-50 transition"
+                            title="Delete record"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       )}
                     </td>
                   </tr>
