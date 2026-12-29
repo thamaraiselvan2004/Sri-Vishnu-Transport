@@ -51,7 +51,9 @@ export interface Trip {
 
   advance_received?: number;
   advance_received_date?: string;
+  advance_bank_account?: string;
   balance_amount?: number;
+  balance_received_amount?: number;
   balance_received_date?: string;
   amount_paid_to_driver?: number;
   driver_payment_date?: string;
