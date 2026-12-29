@@ -24,8 +24,8 @@ function tripPayload(data: Partial<Trip>): Record<string, any> {
     "loading_expense", "unloading_expense", "other_expenses", "net_profit", "halting_days",
     "halting_charge_per_day", "halting_fare", "loading_halting_days", "loading_halting_charge_per_day",
     "loading_halting_fare", "unloading_halting_days", "unloading_halting_charge_per_day",
-    "unloading_halting_fare", "advance_received", "advance_received_date", "balance_amount",
-    "balance_received_date", "amount_paid_to_driver", "driver_payment_date", "remaining_amount_to_driver",
+    "unloading_halting_fare", "advance_received", "advance_received_date", "advance_bank_account", "balance_amount",
+    "balance_received_amount", "balance_received_date", "amount_paid_to_driver", "driver_payment_date", "remaining_amount_to_driver",
   ];
   const payload: Record<string, any> = {};
   for (const key of allowed) if (key in data) payload[key] = (data as any)[key];
