@@ -170,10 +170,10 @@ export const AddTripPage: React.FC<AddTripPageProps> = ({
   const haltingFare = roundTo2(loadingHaltingFare + unloadingHaltingFare);
   const numHaltingChargePerDay = numHaltingDays > 0 ? haltingFare / numHaltingDays : 0;
 
-  // Outstanding balance = trip fare - broker fare - advance received - balance received.
+  // Outstanding balance includes loading and unloading halting charges.
   const numAdvanceReceived = parseFloat(advanceReceived) || 0;
   const numBalanceReceived = parseFloat(balanceReceivedAmount) || 0;
-  const balanceAmount = roundTo2(numTripFare - numBrokerFare - numAdvanceReceived - numBalanceReceived);
+  const balanceAmount = roundTo2(numTripFare - numBrokerFare - numAdvanceReceived - numBalanceReceived + loadingHaltingFare + unloadingHaltingFare);
 
   // Derived Driver Payment & Remaining Calculation
   const numAmountPaidToDriver = parseFloat(amountPaidToDriver) || 0;
