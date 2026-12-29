@@ -301,6 +301,11 @@ export async function addMaintenanceRecord(record: Omit<MaintenanceRecord, "id" 
   return { ...(data as MaintenanceRecord), vehicle_number: vehicles.find((v) => v.id === data.vehicle_id)?.vehicle_number };
 }
 
+export async function updateMaintenanceRecord(id: string, record: Partial<MaintenanceRecord>): Promise<void> {
+  const { error } = await requireSupabase().from("maintenance").update(maintenancePayload(record)).eq("id", id);
+  if (error) throw error;
+}
+
 export async function deleteMaintenanceRecord(id: string): Promise<void> {
   const { error } = await requireSupabase().from("maintenance").delete().eq("id", id);
   if (error) throw error;
