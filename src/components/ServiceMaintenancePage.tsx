@@ -56,6 +56,7 @@ export const ServiceMaintenancePage: React.FC<ServiceMaintenancePageProps> = ({
 
   const [filterVehicleId, setFilterVehicleId] = useState<string>("ALL");
   const [showAllRecords, setShowAllRecords] = useState(false);
+  const [hoveredMaintenanceId, setHoveredMaintenanceId] = useState<string | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState("");
@@ -238,7 +239,8 @@ export const ServiceMaintenancePage: React.FC<ServiceMaintenancePageProps> = ({
                     <option key={v.id} value={v.id}>
                       {v.vehicle_number}
                     </option>
-                  ))}
+                ))}
+              </tbody>
                 </select>
               </div>
             </div>
@@ -442,18 +444,10 @@ export const ServiceMaintenancePage: React.FC<ServiceMaintenancePageProps> = ({
                   <th className="py-3 px-4 text-center">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100" onMouseLeave={() => setHoveredMaintenanceId(null)}>
                 {visibleRecords.map((rec) => (
-                  <tr
-                    key={rec.id}
-                    title={`Service Date: ${formatIndianDate(rec.maintenance_date)}
-Vehicle Number: ${rec.vehicle_number}
-Odometer Reading: ${rec.odometer_reading ? `${rec.odometer_reading} KM` : "-"}
-Service Type: ${rec.service_type || "-"}
-Work Description: ${rec.description || "-"}
-Maintenance Amount: ${formatINR(rec.amount)}
-Workshop / Invoice Notes: ${rec.notes || "-"}`}
-                    className="hover:bg-slate-50/80 transition"
+                  <React.Fragment key={rec.id}>
+                  <tr onMouseEnter={() => setHoveredMaintenanceId(rec.id)} className="hover:bg-slate-50/80 transition">
                   >
                     <td className="py-3 px-4 whitespace-nowrap text-slate-600 font-medium">
                       {formatIndianDate(rec.maintenance_date)}
@@ -514,6 +508,22 @@ Workshop / Invoice Notes: ${rec.notes || "-"}`}
                     </td>
                   </tr>
                 ))}
+                  {hoveredMaintenanceId === rec.id && (
+                    <tr className="bg-amber-50/70">
+                      <td colSpan={7} className="px-4 py-3 border-y border-amber-100">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-xs text-slate-700">
+                          <p><span className="font-bold text-slate-900">Service Date:</span> {formatIndianDate(rec.maintenance_date)}</p>
+                          <p><span className="font-bold text-slate-900">Vehicle Number:</span> {rec.vehicle_number}</p>
+                          <p><span className="font-bold text-slate-900">Odometer Reading:</span> {rec.odometer_reading ? `${rec.odometer_reading} KM` : "-"}</p>
+                          <p><span className="font-bold text-slate-900">Service Type:</span> {rec.service_type || "-"}</p>
+                          <p className="sm:col-span-2 whitespace-normal break-words"><span className="font-bold text-slate-900">Complete Work Description:</span> {rec.description || "-"}</p>
+                          <p><span className="font-bold text-slate-900">Maintenance Amount:</span> {formatINR(rec.amount)}</p>
+                          <p className="sm:col-span-2 whitespace-normal break-words"><span className="font-bold text-slate-900">Workshop / Invoice Notes:</span> {rec.notes || "-"}</p>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                  </React.Fragment>
               </tbody>
             </table>
           </div>
