@@ -444,7 +444,17 @@ export const ServiceMaintenancePage: React.FC<ServiceMaintenancePageProps> = ({
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {visibleRecords.map((rec) => (
-                  <tr key={rec.id} className="hover:bg-slate-50/80 transition">
+                  <tr
+                    key={rec.id}
+                    title={`Service Date: ${formatIndianDate(rec.maintenance_date)}
+Vehicle Number: ${rec.vehicle_number}
+Odometer Reading: ${rec.odometer_reading ? `${rec.odometer_reading} KM` : "-"}
+Service Type: ${rec.service_type || "-"}
+Work Description: ${rec.description || "-"}
+Maintenance Amount: ${formatINR(rec.amount)}
+Workshop / Invoice Notes: ${rec.notes || "-"}`}
+                    className="hover:bg-slate-50/80 transition"
+                  >
                     <td className="py-3 px-4 whitespace-nowrap text-slate-600 font-medium">
                       {formatIndianDate(rec.maintenance_date)}
                     </td>
