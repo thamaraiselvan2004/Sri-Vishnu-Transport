@@ -447,83 +447,46 @@ export const ServiceMaintenancePage: React.FC<ServiceMaintenancePageProps> = ({
               <tbody className="divide-y divide-slate-100" onMouseLeave={() => setHoveredMaintenanceId(null)}>
                 {visibleRecords.map((rec) => (
                   <React.Fragment key={rec.id}>
-                  <tr onMouseEnter={() => setHoveredMaintenanceId(rec.id)} className="hover:bg-slate-50/80 transition">
-                  >
-                    <td className="py-3 px-4 whitespace-nowrap text-slate-600 font-medium">
-                      {formatIndianDate(rec.maintenance_date)}
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap font-mono font-bold text-slate-800">
-                      {rec.vehicle_number}
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap font-mono text-slate-600">
-                      {rec.odometer_reading ? `${rec.odometer_reading} KM` : "-"}
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                        {rec.service_type}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-slate-700 max-w-xs truncate">
-                      {rec.description || rec.notes || "-"}
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap text-right font-mono font-bold text-slate-900">
-                      {formatINR(rec.amount)}
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      {deleteConfirmId === rec.id ? (
-                        <div className="inline-flex items-center gap-1.5">
-                          <button
-                            onClick={() => handleDelete(rec.id)}
-                            className="px-2 py-1 text-xs font-bold bg-red-600 text-white rounded-md"
-                          >
-                            Confirm
-                          </button>
-                          <button
-                            onClick={() => setDeleteConfirmId(null)}
-                            className="px-2 py-1 text-xs bg-slate-200 text-slate-700 rounded-md"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="inline-flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => handleEdit(rec)}
-                            className="p-1.5 text-slate-400 hover:text-blue-600 rounded-md hover:bg-blue-50 transition"
-                            title="Edit record"
-                            aria-label="Edit maintenance record"
-                          >
-                            <Pencil className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => setDeleteConfirmId(rec.id)}
-                            className="p-1.5 text-slate-400 hover:text-red-600 rounded-md hover:bg-red-50 transition"
-                            title="Delete record"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-                  {hoveredMaintenanceId === rec.id && (
-                    <tr className="bg-amber-50/70">
-                      <td colSpan={7} className="px-4 py-3 border-y border-amber-100">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-xs text-slate-700">
-                          <p><span className="font-bold text-slate-900">Service Date:</span> {formatIndianDate(rec.maintenance_date)}</p>
-                          <p><span className="font-bold text-slate-900">Vehicle Number:</span> {rec.vehicle_number}</p>
-                          <p><span className="font-bold text-slate-900">Odometer Reading:</span> {rec.odometer_reading ? `${rec.odometer_reading} KM` : "-"}</p>
-                          <p><span className="font-bold text-slate-900">Service Type:</span> {rec.service_type || "-"}</p>
-                          <p className="sm:col-span-2 whitespace-normal break-words"><span className="font-bold text-slate-900">Complete Work Description:</span> {rec.description || "-"}</p>
-                          <p><span className="font-bold text-slate-900">Maintenance Amount:</span> {formatINR(rec.amount)}</p>
-                          <p className="sm:col-span-2 whitespace-normal break-words"><span className="font-bold text-slate-900">Workshop / Invoice Notes:</span> {rec.notes || "-"}</p>
-                        </div>
+                    <tr onMouseEnter={() => setHoveredMaintenanceId(rec.id)} className="hover:bg-slate-50/80 transition">
+                      <td className="py-3 px-4 whitespace-nowrap text-slate-600 font-medium">{formatIndianDate(rec.maintenance_date)}</td>
+                      <td className="py-3 px-4 whitespace-nowrap font-mono font-bold text-slate-800">{rec.vehicle_number}</td>
+                      <td className="py-3 px-4 whitespace-nowrap font-mono text-slate-600">{rec.odometer_reading ? `${rec.odometer_reading} KM` : "-"}</td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">{rec.service_type}</span>
+                      </td>
+                      <td className="py-3 px-4 text-slate-700 max-w-xs truncate">{rec.description || rec.notes || "-"}</td>
+                      <td className="py-3 px-4 whitespace-nowrap text-right font-mono font-bold text-slate-900">{formatINR(rec.amount)}</td>
+                      <td className="py-3 px-4 text-center">
+                        {deleteConfirmId === rec.id ? (
+                          <div className="inline-flex items-center gap-1.5">
+                            <button onClick={() => handleDelete(rec.id)} className="px-2 py-1 text-xs font-bold bg-red-600 text-white rounded-md">Confirm</button>
+                            <button onClick={() => setDeleteConfirmId(null)} className="px-2 py-1 text-xs bg-slate-200 text-slate-700 rounded-md">Cancel</button>
+                          </div>
+                        ) : (
+                          <div className="inline-flex items-center gap-1">
+                            <button type="button" onClick={() => handleEdit(rec)} className="p-1.5 text-slate-400 hover:text-blue-600 rounded-md hover:bg-blue-50 transition" title="Edit record" aria-label="Edit maintenance record"><Pencil className="w-4 h-4" /></button>
+                            <button onClick={() => setDeleteConfirmId(rec.id)} className="p-1.5 text-slate-400 hover:text-red-600 rounded-md hover:bg-red-50 transition" title="Delete record"><Trash2 className="w-4 h-4" /></button>
+                          </div>
+                        )}
                       </td>
                     </tr>
-                  )}
+                    {hoveredMaintenanceId === rec.id && (
+                      <tr className="bg-amber-50/70">
+                        <td colSpan={7} className="px-4 py-3 border-y border-amber-100">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-xs text-slate-700">
+                            <p><span className="font-bold text-slate-900">Service Date:</span> {formatIndianDate(rec.maintenance_date)}</p>
+                            <p><span className="font-bold text-slate-900">Vehicle Number:</span> {rec.vehicle_number}</p>
+                            <p><span className="font-bold text-slate-900">Odometer Reading:</span> {rec.odometer_reading ? `${rec.odometer_reading} KM` : "-"}</p>
+                            <p><span className="font-bold text-slate-900">Service Type:</span> {rec.service_type || "-"}</p>
+                            <p className="sm:col-span-2 whitespace-normal break-words"><span className="font-bold text-slate-900">Complete Work Description:</span> {rec.description || "-"}</p>
+                            <p><span className="font-bold text-slate-900">Maintenance Amount:</span> {formatINR(rec.amount)}</p>
+                            <p className="sm:col-span-2 whitespace-normal break-words"><span className="font-bold text-slate-900">Workshop / Invoice Notes:</span> {rec.notes || "-"}</p>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
                   </React.Fragment>
+                ))}
               </tbody>
             </table>
           </div>
