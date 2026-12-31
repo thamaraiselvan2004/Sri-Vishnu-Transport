@@ -446,7 +446,7 @@ export const ServiceMaintenancePage: React.FC<ServiceMaintenancePageProps> = ({
                             <tbody className="divide-y divide-slate-100" onMouseLeave={() => setHoveredMaintenanceId(null)}>
                 {visibleRecords.map((rec) => (
                   <React.Fragment key={rec.id}>
-                    <tr onMouseEnter={() => setHoveredMaintenanceId(rec.id)} className="hover:bg-slate-50/80 transition">
+                    <tr onMouseEnter={() => setHoveredMaintenanceId(rec.id)} onClick={(event) => { if ((event.target as HTMLElement).closest("button")) return; setHoveredMaintenanceId((current) => current === rec.id ? null : rec.id); }} className="hover:bg-slate-50/80 transition cursor-pointer">
                       <td className="py-3 px-4 whitespace-nowrap text-slate-600 font-medium">{formatIndianDate(rec.maintenance_date)}</td>
                       <td className="py-3 px-4 whitespace-nowrap font-mono font-bold text-slate-800">{rec.vehicle_number}</td>
                       <td className="py-3 px-4 whitespace-nowrap font-mono text-slate-600">{rec.odometer_reading ? `${rec.odometer_reading} KM` : "-"}</td>
