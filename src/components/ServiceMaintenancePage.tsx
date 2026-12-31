@@ -239,8 +239,7 @@ export const ServiceMaintenancePage: React.FC<ServiceMaintenancePageProps> = ({
                     <option key={v.id} value={v.id}>
                       {v.vehicle_number}
                     </option>
-                ))}
-              </tbody>
+                  ))}
                 </select>
               </div>
             </div>
@@ -444,16 +443,14 @@ export const ServiceMaintenancePage: React.FC<ServiceMaintenancePageProps> = ({
                   <th className="py-3 px-4 text-center">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100" onMouseLeave={() => setHoveredMaintenanceId(null)}>
+                            <tbody className="divide-y divide-slate-100" onMouseLeave={() => setHoveredMaintenanceId(null)}>
                 {visibleRecords.map((rec) => (
                   <React.Fragment key={rec.id}>
                     <tr onMouseEnter={() => setHoveredMaintenanceId(rec.id)} className="hover:bg-slate-50/80 transition">
                       <td className="py-3 px-4 whitespace-nowrap text-slate-600 font-medium">{formatIndianDate(rec.maintenance_date)}</td>
                       <td className="py-3 px-4 whitespace-nowrap font-mono font-bold text-slate-800">{rec.vehicle_number}</td>
                       <td className="py-3 px-4 whitespace-nowrap font-mono text-slate-600">{rec.odometer_reading ? `${rec.odometer_reading} KM` : "-"}</td>
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">{rec.service_type}</span>
-                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap"><span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">{rec.service_type}</span></td>
                       <td className="py-3 px-4 text-slate-700 max-w-xs truncate">{rec.description || rec.notes || "-"}</td>
                       <td className="py-3 px-4 whitespace-nowrap text-right font-mono font-bold text-slate-900">{formatINR(rec.amount)}</td>
                       <td className="py-3 px-4 text-center">
