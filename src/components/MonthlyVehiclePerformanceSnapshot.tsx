@@ -23,8 +23,9 @@ const MetricCard: React.FC<{
   icon?: React.ReactNode;
   valueClass?: string;
   borderClass?: string;
-}> = ({ label, value, hint, onClick, icon, valueClass = "text-slate-900", borderClass = "border border-slate-200" }) => (
-  <button type="button" onClick={onClick} className={`w-full text-left bg-white p-5 rounded-2xl ${borderClass} shadow-xs hover:shadow-sm transition hover:border-blue-300 cursor-pointer`} aria-label={`View ${label} details`}>
+  disabled?: boolean;
+}> = ({ label, value, hint, onClick, icon, valueClass = "text-slate-900", borderClass = "border border-slate-200", disabled = false }) => (
+  <button type="button" onClick={onClick} disabled={disabled} className={`w-full text-left bg-white p-5 rounded-2xl ${borderClass} shadow-xs transition ${disabled ? "cursor-default" : "hover:shadow-sm hover:border-blue-300 cursor-pointer"}`} aria-label={`View ${label} details`}>
     <div className="text-xs font-bold text-slate-500 uppercase tracking-wide flex items-center gap-1">{icon}{label}</div>
     <div className={`text-2xl sm:text-3xl font-black font-mono mt-1 min-w-0 whitespace-normal break-all leading-tight tracking-tight ${valueClass}`}>{value}</div>
     <div className="text-xs text-slate-500 mt-1">{hint}</div>
@@ -215,7 +216,7 @@ export const MonthlyVehiclePerformanceSnapshot: React.FC<MonthlyVehiclePerforman
         <MetricCard field="maintenance" label="Service Maintenance" value={formatINR(stats.overallMaintenanceAmount)} valueClass="text-amber-600" hint={`${stats.maintenanceRecordCount} service records in range • Click for details`} onClick={() => setSelectedDetailField("maintenance")} />
         <MetricCard field="haltingDays" label="Total Halting Days" icon={<Clock className="w-3.5 h-3.5 text-violet-600" />} value={`${formatDecimal(totalHaltingDays)} Days`} valueClass="text-violet-700" hint="Click to view loading + unloading halting details" onClick={() => setSelectedDetailField("haltingDays")} />
         <MetricCard field="finalNetProfit" label="Final Net Profit" value={formatINR(stats.finalVehicleProfit)} valueClass="text-indigo-700" borderClass="border-2 border-indigo-500/80 bg-indigo-50/20" hint={`Margin: ${formatDecimal(stats.profitMargin)}% • Click for trip-wise profit details`} onClick={() => setSelectedDetailField("finalNetProfit")} />
-        <MetricCard field="haltingCharges" label="Total Halting Charges" icon={<IndianRupee className="w-3.5 h-3.5 text-rose-600" />} value={formatINR(totalHaltingCharges)} valueClass="text-rose-700" hint="Click to view halting charges in the selected range" onClick={() => setSelectedDetailField("haltingCharges")} />
+        <MetricCard field="haltingCharges" label="Total Halting Charges" icon={<IndianRupee className="w-3.5 h-3.5 text-rose-600" />} value={formatINR(totalHaltingCharges)} valueClass="text-rose-700" hint={totalHaltingCharges > 0 ? "Click to view halting charges in the selected range" : "No halting charges recorded"} onClick={() => setSelectedDetailField("haltingCharges")} disabled={totalHaltingCharges <= 0} />
         <MetricCard field="overallProfit" label="Overall Profit" value={formatINR(overallProfit)} valueClass="text-emerald-700" borderClass="border-2 border-violet-500/80 bg-violet-50/20" hint="Final Net Profit + Total Halting Charges • Click for trip-wise details" onClick={() => setSelectedDetailField("overallProfit")} />
       </div>
 
@@ -341,7 +342,11 @@ export const MonthlyVehiclePerformanceSnapshot: React.FC<MonthlyVehiclePerforman
           otherExpenses: "Other Expenses",
         };
         const title = detailTitleMap[selectedDetailField] || "Trip Details";
-        const sortedTrips = [...monthTrips].sort((a, b) => String(a.trip_date || "").localeCompare(String(b.trip_date || "")));
+        const sortedTrips = [...monthTrips]
+          .filter((trip) => selectedDetailField !== "haltingCharges" ||
+            ((Number(trip.loading_halting_fare) || 0) + (Number(trip.unloading_halting_fare) || 0) > 0 ||
+              ((trip.loading_halting_fare === undefined && trip.unloading_halting_fare === undefined) && (Number(trip.halting_fare) || 0) > 0)))
+          .sort((a, b) => String(a.trip_date || "").localeCompare(String(b.trip_date || "")));
         const tripRows = sortedTrips.map((trip, index) => {
           const haltingDays = (Number(trip.loading_halting_days) || 0) + (Number(trip.unloading_halting_days) || 0) ||
             (Number(trip.halting_days) || 0);
